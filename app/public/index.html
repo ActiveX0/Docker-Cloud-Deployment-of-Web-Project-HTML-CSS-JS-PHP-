@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10202a">
+  <title>StockPilot | Inventory Agent</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div id="login" class="login-shell" hidden>
+    <div class="login-card">
+      <span class="brand-mark">SP</span>
+      <p class="eyebrow">SMALL SHOP OPERATIONS</p>
+      <h1>Welcome to StockPilot.</h1>
+      <p class="muted">Your inventory, sales, and restocking decisions in one place.</p>
+      <form id="login-form">
+        <label for="password">Admin password</label>
+        <input type="password" id="password" required autocomplete="current-password" placeholder="Enter your admin password">
+        <button type="submit" class="button primary full">Open dashboard <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="login-error" class="error" role="alert"></p>
+    </div>
+  </div>
+
+  <div id="dashboard" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="logo"><span class="brand-mark">SP</span><span>StockPilot<small>INVENTORY AGENT</small></span></div>
+      <div class="side-caption">WORKSPACE</div>
+      <a class="nav-item active" href="#overview">▣ <span>Overview</span></a>
+      <a class="nav-item" href="#inventory">▤ <span>Inventory</span></a>
+      <a class="nav-item" href="#agent">✦ <span>Agent insights</span></a>
+      <div class="sidebar-bottom"><div class="bot-hint"><span class="pulse"></span> Telegram bot ready<br><small>Try /stock and /restock</small></div><button id="logout" class="logout">Sign out ↗</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">OPERATIONS / OVERVIEW</span><h1>Good to see you.</h1><p class="muted">A clear view of what's moving and what needs attention.</p></div><div class="top-actions"><span id="updated" class="update-note"></span><button id="refresh" class="button subtle">↻ Refresh</button></div></header>
+      <div id="flash" class="flash" hidden role="status"></div>
+      <section class="stats" id="overview" aria-label="Inventory summary">
+        <article class="stat"><div class="stat-icon teal">▤</div><span>Total products</span><strong id="stat-products">—</strong><small>Active catalog items</small></article>
+        <article class="stat"><div class="stat-icon orange">!</div><span>Need restocking</span><strong id="stat-low">—</strong><small>Based on predicted demand</small></article>
+        <article class="stat"><div class="stat-icon blue">▥</div><span>Units on hand</span><strong id="stat-units">—</strong><small>Across all products</small></article>
+        <article class="stat"><div class="stat-icon purple">✦</div><span>Agent coverage</span><strong>24/7</strong><small>Telegram commands available</small></article>
+      </section>
+
+      <section class="panel agent-panel" id="agent"><div class="panel-head"><div><span class="eyebrow">PREDICTIVE RESTOCKING</span><h2>Agent recommendations</h2><p class="muted">Suggested orders based on sales, lead time, and safety stock.</p></div><span class="badge">✦ LIVE ANALYSIS</span></div><div id="recommendations" class="recommendations"></div></section>
+
+      <section class="panel" id="inventory"><div class="panel-head"><div><span class="eyebrow">CATALOG</span><h2>Inventory</h2></div><button id="add-open" class="button primary">+ Add product</button></div><div class="table-scroll"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>ON HAND</th><th>REORDER AT</th><th>EST. DAYS LEFT</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="products"></tbody></table></div></section>
+
+      <section class="bottom-grid"><article class="panel"><div class="panel-head"><div><span class="eyebrow">AUDIT TRAIL</span><h2>Recent activity</h2></div></div><div id="activity" class="activity"></div></article><article class="panel how-panel"><span class="eyebrow">HOW IT WORKS</span><h2>Stay ahead of demand.</h2><p>The agent reads the last 30 days of sales, gives recent days more weight, and adds a safety buffer for supplier delays.</p><div class="formula">Forecast × lead time + safety stock<br><span>→ reorder point → suggested order</span></div><p class="muted">Sales and stock receipts update the forecast immediately.</p></article></section>
+      <footer>StockPilot · Small Shop Inventory Monitoring and Restocking Agent · Academic demo</footer>
+    </main>
+  </div>
+
+  <dialog id="product-dialog"><form id="product-form" class="modal"><div class="modal-head"><div><span class="eyebrow">INVENTORY</span><h2>Add a product</h2></div><button type="button" class="close" data-close="product-dialog" aria-label="Close">×</button></div><label>Product name<input name="name" required minlength="2" maxlength="80" placeholder="Example: Wireless Mouse"></label><div class="form-row"><label>SKU<input name="sku" required pattern="[A-Za-z0-9_-]{2,24}" placeholder="MOUSE-02"></label><label>Opening quantity<input name="quantity" type="number" min="0" required value="0"></label></div><div class="form-row"><label>Minimum stock<input name="minimum" type="number" min="0" required value="5"></label><label>Supplier lead days<input name="lead_days" type="number" min="1" max="365" required value="4"></label></div><label>Expected daily sales (fallback if no sales history)<input name="baseline" type="number" min="0" step="0.1" required value="1"></label><button class="button primary full">Save product</button></form></dialog>
+
+  <dialog id="stock-dialog"><form id="stock-form" class="modal"><div class="modal-head"><div><span class="eyebrow">STOCK MOVEMENT</span><h2 id="stock-title">Record stock</h2></div><button type="button" class="close" data-close="stock-dialog" aria-label="Close">×</button></div><input type="hidden" name="product_id"><label>Action<select name="type"><option value="sale">Record a sale</option><option value="receive">Receive stock</option></select></label><label>Quantity<input name="amount" type="number" min="1" max="1000000" value="1" required></label><button class="button primary full">Save movement</button></form></dialog>
+</body>
+</html>

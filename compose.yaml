@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "80:80"
+    volumes:
+      - inventory_data:/var/www/data
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(file_get_contents('http://127.0.0.1/api.php?action=health') ? 0 : 1);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    command: ["php", "/var/www/html/bot/worker.php"]
+    volumes:
+      - inventory_data:/var/www/data
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  inventory_data:
